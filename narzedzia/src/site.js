@@ -46,6 +46,8 @@ function paint() {
 }
 function head_() {
   document.title = S.seo.title;
+  $('meta[name=robots]')?.setAttribute('content', S.preview ? 'noindex' : 'index,follow');
+  $('#preview').hidden = !S.preview;
   const set = (q, v, a = 'content') => $(q)?.setAttribute(a, v), base = S.seo.domain.replace(/\/$/, '') + '/';
   set('meta[name=description]', S.seo.desc); set('meta[property="og:description"]', S.seo.desc); set('meta[property="og:title"]', S.seo.title);
   set('link[rel=canonical]', base, 'href'); set('meta[property="og:url"]', base); set('meta[property="og:image"]', base + 'assets/og-image.png');

@@ -31,3 +31,8 @@ Włączenie: Panel → Firma → Dane firmy / RODO.
 
 ## Uwaga
 `index.html` zawiera treści początkowe. Zmiany z panelu są w KV i nakładają się po wczytaniu strony. Po przebudowie przez build.mjs treści z panelu nadal mają pierwszeństwo.
+
+## Wersja ze zdjęciami (poglądowa)
+Zdjęcia są wczytywane bezpośrednio z images.pexels.com (lista w ZDJECIA.md). Promocje, aktualności, część FAQ, informacje praktyczne, dni specjalne i ukryty cennik to treści przykładowe.
+Strona ma pasek „Wersja poglądowa” i noindex. Wyłączenie: Panel → Firma → SEO – dopiero po podmianie zdjęć i treści.
+Jeśli w KV są już zapisane treści z poprzedniej wersji, mają pierwszeństwo: Panel → Kopia zapasowa → Przywróć treści początkowe.

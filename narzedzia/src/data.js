@@ -7,6 +7,7 @@ const ph = (id, caption, cat) => ({ id, img: '', caption, cat, hidden: false });
 const sec = (id, label, title, lead, visible = true) => ({ id, label, title, lead, visible, inMenu: true });
 const DEFAULTS = {
   v: 1,
+  preview: true,
   seo: {
     domain: DOMENA,
     title: 'Obróbka metali Wschowa | Jur-met Jakub Jurkowski',
@@ -96,3 +97,37 @@ const DEFAULTS = {
   languages: [{ code: 'pl', name: 'Polski', on: true }],
   i18n: {}
 };
+
+/* ===== WERSJA POGLĄDOWA: zdjęcia z banku Pexels i treści przykładowe (do zastąpienia prawdziwymi) ===== */
+{
+  const D = DEFAULTS, px = id => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200`;
+  const set = (list, rows) => rows.forEach(([i, o]) => Object.assign(list[i], o));
+  set(D.slides, [[0, { img: px(11951233), caption: 'tokarka do metalu podczas obróbki detalu' }], [1, { img: px(11673107), caption: 'spawacz w osłonie podczas spawania metalu' }], [2, { img: px(28752153), caption: 'obrobione elementy metalowe' }]]);
+  Object.assign(D.about, { img1: px(18569750), alt1: 'wnętrze warsztatu z maszynami do obróbki metali', img2: px(7018177), alt2: 'pomiar elementu maszyny suwmiarką' });
+  D.about.text += '\n\nKażde zlecenie zaczynamy od rozmowy o tym, gdzie i jak element będzie pracował. Dzięki temu łatwiej dobrać materiał i uniknąć kosztownych poprawek.';
+  [28929513, 10406128, 18569751, 7018175, 28752149, 28929545, 36003971].forEach((id, i) => D.uslugi[i].img = px(id));
+  D.uslugi.forEach(x => x.time = 'Termin ustalany przy wycenie');
+  [7166995, 36003961, 15603045, 28752153].forEach((id, i) => D.kroki[i].img = px(id));
+  [[28752153, 'Elementy po obróbce skrawaniem', 'Toczenie'], [28752150, 'Praca na tokarce', 'Toczenie'], [8865189, 'Frezowanie detalu', 'Frezowanie'], [51320, 'Narzędzia skrawające', 'Wiercenie'], [5846247, 'Spawanie elementu metalowego', 'Spawanie'], [1145434, 'Obróbka szlifierką', 'Szlifowanie'], [8956445, 'Obróbka z chłodzeniem', 'Frezowanie'], [28929546, 'Spawanie dużej części maszyny', 'Spawanie'], [28929510, 'Stanowisko tokarskie', 'Toczenie']]
+    .forEach(([id, caption, cat], i) => D.galeria[i] = ph('g' + (i + 1), caption, cat), 0);
+  [28752153, 28752150, 8865189, 51320, 5846247, 1145434, 8956445, 28929546, 28929510].forEach((id, i) => D.galeria[i].img = px(id));
+  D.sections.find(s => s.id === 'realizacje').lead = 'Zdjęcia poglądowe z banku zdjęć – zastąpimy je fotografiami naszych realizacji.';
+  D.promocje = [
+    { id: 'p1', title: 'Zimowy przegląd części do maszyn rolniczych', desc: 'Przed sezonem warto dorobić zużyte sworznie i tuleje. Przy zleceniu kompletu wycena z rabatem.\n\n*Oferta przykładowa.*', badge: '−10%', img: px(8865187), service: 'u7', from: '2026-12-01', to: '2027-02-28', paused: false, bar: true, hidden: false },
+    { id: 'p2', title: 'Seria detali dla firm', desc: 'Przy powtarzalnych zamówieniach ustalamy korzystniejszą cenę za sztukę.\n\n*Oferta przykładowa.*', badge: 'Dla firm', img: px(15603045), service: 'u1', from: '2026-12-01', to: '2027-01-31', paused: false, bar: false, hidden: false }
+  ];
+  const news = (id, title, text, date, img, bar) => ({ id, title, text: text + '\n\n*Wpis przykładowy.*', date, img: px(img), from: date, to: '', paused: false, bar, hidden: false });
+  D.aktualnosci = [
+    news('n1', 'Przyjmujemy zlecenia na początek roku', 'Planują Państwo remont maszyn zimą? Warto wcześniej przesłać zdjęcia i wymiary części, aby zarezerwować termin.', '2026-12-02', 28231806, true),
+    news('n2', 'Wysyłka gotowych części przed świętami', 'Prosimy o wcześniejsze składanie zamówień, które mają dotrzeć kurierem jeszcze przed świętami.', '2026-12-01', 28752149, false),
+    news('n3', 'Jak przygotować szkic do wyceny', 'Wystarczy odręczny rysunek z najważniejszymi wymiarami, informacja o materiale i liczbie sztuk oraz zdjęcie zużytej części.', '2026-11-20', 30351214, false)
+  ];
+  D.faq.push(qa('f6', 'Jak długo trwa wykonanie części?', 'Zależy to od materiału, liczby sztuk i obciążenia warsztatu. Termin podajemy przy wycenie. (Odpowiedź przykładowa.)'),
+    qa('f7', 'Czy otrzymam fakturę?', 'Tak, po wykonaniu zlecenia wystawiamy dokument sprzedaży. (Odpowiedź przykładowa.)'));
+  const day = (id, date, closed, from, to, note) => ({ id, date, closed, from, to, note, hidden: false });
+  D.special = [day('d1', '2026-12-24', true, '', '', 'Wigilia'), day('d2', '2026-12-25', true, '', '', 'Boże Narodzenie'), day('d3', '2026-12-31', false, '06:00', '12:00', 'Sylwester – przykład'), day('d4', '2027-01-01', true, '', '', 'Nowy Rok'), day('d5', '2027-01-06', true, '', '', 'Trzech Króli')];
+  Object.assign(D.info, { parking: 'Miejsca postojowe przy warsztacie, także dla pojazdów z przyczepą. (Przykład)', payment: 'Gotówka lub przelew. (Przykład)', access: 'Cięższe elementy pomożemy rozładować – prosimy uprzedzić telefonicznie. (Przykład)', rules: 'Termin i cenę potwierdzamy przed rozpoczęciem pracy. (Przykład)' });
+  const row = (id, cat, name, price) => ({ id, cat, name, extra: 'cena przykładowa', time: '', price, hidden: false });
+  D.cennik = [row('c1', 'Obróbka skrawaniem', 'Toczenie – roboczogodzina', 'od 150 zł'), row('c2', 'Obróbka skrawaniem', 'Frezowanie – roboczogodzina', 'od 160 zł'), row('c3', 'Spawanie', 'Spawanie MAG/TIG – roboczogodzina', 'od 140 zł')];
+  D.company.policy += '\n\n**Zdjęcia z zewnętrznego serwisu**\n\nCzęść zdjęć jest pobierana z serwisu Pexels; przy ich wczytywaniu serwis otrzymuje adres IP przeglądarki.';
+}

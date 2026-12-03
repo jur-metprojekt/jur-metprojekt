@@ -43,9 +43,10 @@ function openState(S, now = new Date()) {
   return { cls: 'off', text: 'Zamknięte' };
 }
 const badge = S => { const o = openState(S); return `<span class="status ${o.cls}" data-status><i></i><span>${esc(o.text)}</span></span>`; };
+const srcset = (s, sizes) => s.startsWith('https://images.pexels.com/') && s.includes('&w=1200') ? ` srcset="${[480, 800, 1200, 1800].map(w => esc(s.replace('&w=1200', '&w=' + w)) + ' ' + w + 'w').join(', ')}" sizes="${sizes}"` : '';
 function pic(src, alt, f, cls = '', eager = false) {
   src = safeUrl(src);
-  return `<figure class="ph ${cls}" data-f="${f}">${src ? `<img src="${esc(src)}" alt="${esc(alt)}" width="1200" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.remove()">` : `<span role="img" aria-label="Miejsce na zdjęcie: ${esc(alt)}">[ZDJĘCIE: ${esc(alt)}]</span>`}</figure>`;
+  return `<figure class="ph ${cls}" data-f="${f}">${src ? `<img src="${esc(src)}"${srcset(src, cls === 'full' ? '100vw' : '(min-width:900px) 33vw, 100vw')} alt="${esc(alt)}" width="1200" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.remove()">` : `<span role="img" aria-label="Miejsce na zdjęcie: ${esc(alt)}">[ZDJĘCIE: ${esc(alt)}]</span>`}</figure>`;
 }
 const callBtns = (S, cls = '') => {
   const c = S.contact;
@@ -65,7 +66,7 @@ const BODY = {
     const promos = live(S.promocje);
     return `<div class="wrap"><ul class="cards three">${vis(S.uslugi).map(x => { const p = promos.find(p => p.service === x.id); return `<li class="card svc rv" id="usluga-${esc(x.id)}">${x.img ? pic(x.img, x.name + ' – Jur-met', `uslugi.${x.id}.img`) : ''}<p class="tags">${p ? `<span class="tag promo">${esc(p.badge || 'Promocja')}</span>` : ''}${x.nowe ? '<span class="tag">Nowość</span>' : ''}${x.badge ? `<span class="tag">${esc(x.badge)}</span>` : ''}</p>${T(S, 'uslugi', x, 'name', 'h3')}${T(S, 'uslugi', x, 'desc', 'p')}${x.time || x.price ? `<p class="meta">${esc([x.time, x.price].filter(Boolean).join(' · '))}</p>` : ''}<a class="more" href="${x.btn === 'whatsapp' ? waH(S.contact) : telH(S.contact)}">${x.btn === 'whatsapp' ? 'Wyślij zdjęcie na WhatsApp' : 'Zadzwoń w sprawie wyceny'}<span class="sr">: ${esc(x.name)}</span></a></li>`; }).join('')}</ul>
 <p class="note" data-f="uslugiNote">${inl(t(S, 'uslugiNote', S.uslugiNote))}</p>
-<h3 class="sub">${u('Jak wygląda współpraca')}</h3><ol class="steps">${vis(S.kroki).map(x => `<li class="rv">${T(S, 'kroki', x, 'title', 'h4')}${T(S, 'kroki', x, 'desc', 'p')}</li>`).join('')}</ol>${callBtns(S, 'center')}</div>`;
+<h3 class="sub">${u('Jak wygląda współpraca')}</h3><ol class="steps">${vis(S.kroki).map(x => `<li class="rv">${x.img ? pic(x.img, x.title, `kroki.${x.id}.img`) : ''}${T(S, 'kroki', x, 'title', 'h4')}${T(S, 'kroki', x, 'desc', 'p')}</li>`).join('')}</ol>${callBtns(S, 'center')}</div>`;
   },
   promocje: S => `<div class="wrap"><ul class="cards three">${live(S.promocje).map(p => {
     const sv = S.uslugi.find(s => s.id === p.service), d = today(), total = p.from && p.to ? diffDays(p.from, p.to) + 1 : 0;
@@ -101,7 +102,7 @@ function formHtml(S) {
 const sectionShown = (S, s) => s.visible && (s.id !== 'promocje' || live(S.promocje).length) && (s.id !== 'aktualnosci' || live(S.aktualnosci).length);
 function renderHero(S) {
   const sl = vis(S.slides);
-  return `<div class="slides" aria-roledescription="karuzela">${sl.map((x, i) => `<div class="slide${i ? '' : ' act'}">${pic(x.img, x.caption, `slides.${x.id}.img`, '', !i)}</div>`).join('')}</div><div class="wrap heroin"><p class="kicker" data-f="hero.kicker">${inl(t(S, 'hero.kicker', S.hero.kicker))}</p><h1 data-f="hero.title">${inl(t(S, 'hero.title', S.hero.title))}</h1><p class="lead" data-f="hero.lead">${inl(t(S, 'hero.lead', S.hero.lead))}</p>${callBtns(S)}<p>${badge(S)}</p><ul class="atuty">${vis(S.atuty).map(x => `<li>${T(S, 'atuty', x, 'title', 'strong')}${T(S, 'atuty', x, 'desc')}</li>`).join('')}</ul></div>${sl.length > 1 ? `<div class="dots">${sl.map((x, i) => `<button aria-label="Zdjęcie ${i + 1}" aria-current="${!i}" data-dot="${i}"><i></i></button>`).join('')}<button data-pause aria-label="Zatrzymaj pokaz zdjęć">❚❚</button></div>` : ''}`;
+  return `<div class="slides" aria-roledescription="karuzela">${sl.map((x, i) => `<div class="slide${i ? '' : ' act'}">${pic(x.img, x.caption, `slides.${x.id}.img`, 'full', !i)}</div>`).join('')}</div><div class="wrap heroin"><p class="kicker" data-f="hero.kicker">${inl(t(S, 'hero.kicker', S.hero.kicker))}</p><h1 data-f="hero.title">${inl(t(S, 'hero.title', S.hero.title))}</h1><p class="lead" data-f="hero.lead">${inl(t(S, 'hero.lead', S.hero.lead))}</p>${callBtns(S)}<p>${badge(S)}</p><ul class="atuty">${vis(S.atuty).map(x => `<li>${T(S, 'atuty', x, 'title', 'strong')}${T(S, 'atuty', x, 'desc')}</li>`).join('')}</ul></div>${sl.length > 1 ? `<div class="dots">${sl.map((x, i) => `<button aria-label="Zdjęcie ${i + 1}" aria-current="${!i}" data-dot="${i}"><i></i></button>`).join('')}<button data-pause aria-label="Zatrzymaj pokaz zdjęć">❚❚</button></div>` : ''}`;
 }
 const renderSection = (S, s) => `<section id="${s.id}" class="sec s-${s.id}" aria-labelledby="h-${s.id}">${head(S, s)}${BODY[s.id](S)}</section>`;
 const renderMain = S => `<section id="start" class="hero" aria-label="Pierwszy ekran">${renderHero(S)}</section>` + S.sections.filter(s => sectionShown(S, s)).map(s => renderSection(S, s)).join('');

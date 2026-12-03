@@ -19,6 +19,8 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${e(S.seo.title)}</title>
 <meta name="description" content="${e(S.seo.desc)}">
+<meta name="robots" content="${S.preview ? 'noindex' : 'index,follow'}">
+<link rel="preconnect" href="https://images.pexels.com">
 <link rel="canonical" href="${base}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
@@ -59,6 +61,7 @@ ${preload}
 <div class="progress" aria-hidden="true"></div>
 </header>
 <div id="sentinel" style="position:absolute;top:0;height:100vh;width:1px;pointer-events:none"></div>
+<p id="preview"${S.preview ? '' : ' hidden'}>Wersja poglądowa: zdjęcia pochodzą z banku zdjęć, a część treści (promocje, aktualności i dopiski) to przykłady.</p>
 <main id="main">${R.main}</main>
 <footer id="footer">${R.footer}</footer>
 <div id="float">${R.float}</div>
