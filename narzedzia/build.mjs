@@ -6,11 +6,11 @@ const f = n => r(new URL('src/' + n, here), 'utf8');
 const data = f('data.js'), render = f('render.js'), site = f('site.js'), cms = f('cms.js');
 const ctx = { Intl, Date, URL };
 vm.createContext(ctx);
-vm.runInContext(data + render + `;var S=DEFAULTS;this.R={S,main:renderMain(S),nav:renderNav(S),footer:renderFooter(S),policy:renderPolicy(S),float:renderFloat(S),ld:jsonLd(S),badge:badge(S),tel:telH(S.contact),esc}`, ctx);
+vm.runInContext(data + render + `;var S=DEFAULTS;this.R={S,main:renderMain(S),nav:renderNav(S),soc:socials(S),footer:renderFooter(S),policy:renderPolicy(S),float:renderFloat(S),ld:jsonLd(S),badge:badge(S),tel:telH(S.contact),esc}`, ctx);
 const R = ctx.R, S = R.S, e = R.esc, base = S.seo.domain.replace(/\/$/, '') + '/';
 const ranges = { latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212', 'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+2020,U+20A0-20AB,U+2C60-2C7F,U+A720-A7FF' };
-const fonts = Object.entries(ranges).flatMap(([s, u]) => [['Barlow', 'barlow', 400], ['Barlow', 'barlow', 600], ['Barlow Condensed', 'barlow-condensed', 700]].map(([fam, file, wt]) => `@font-face{font-family:'${fam}';font-weight:${wt};font-display:swap;src:url(assets/fonts/${file}-${s}-${wt}-normal.woff2) format('woff2');unicode-range:${u}}`)).join('\n');
-const preload = ['barlow-latin-400', 'barlow-latin-ext-400', 'barlow-condensed-latin-700', 'barlow-condensed-latin-ext-700'].map(n => `<link rel="preload" href="assets/fonts/${n}-normal.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
+const fonts = Object.entries(ranges).flatMap(([s, u]) => [['Lato', 'lato', 400], ['Lato', 'lato', 700], ['Lato', 'lato', 900]].map(([fam, file, wt]) => `@font-face{font-family:'${fam}';font-weight:${wt};font-display:swap;src:url(assets/fonts/${file}-${s}-${wt}-normal.woff2) format('woff2');unicode-range:${u}}`)).join('\n');
+const preload = ['lato-latin-400', 'lato-latin-ext-400', 'lato-latin-900', 'lato-latin-ext-900'].map(n => `<link rel="preload" href="assets/fonts/${n}-normal.woff2" as="font" type="font/woff2" crossorigin>`).join('\n');
 const css = f('style.css').replace('@@FONTS@@', fonts);
 const html = `<!doctype html>
 <html lang="pl">
@@ -54,6 +54,7 @@ ${preload}
 <a class="logo" href="#start"><img src="assets/logo-jur-met-ciemne-tlo.svg" alt="Jur-met Jakub Jurkowski – strona główna" width="150" height="58"></a>
 <nav id="menu" aria-label="Menu główne"><ul>${R.nav}</ul></nav>
 <div id="lang" role="group" aria-label="Język"></div>
+${R.soc}
 <a id="hdrcall" href="${R.tel}" aria-label="Zadzwoń: ${e(S.contact.phone)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2 4.6 1.2V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.6l1.2 4.600z"/></svg><span>${e(S.contact.phone)}</span></a>
 <button id="burger" aria-expanded="false" aria-controls="menu">☰ Menu</button>
 </div>

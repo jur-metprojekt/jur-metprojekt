@@ -37,6 +37,7 @@ function paint() {
   $('#main').innerHTML = renderMain(S);
   $('#menu ul').innerHTML = renderNav(S);
   $('#lang').innerHTML = renderLang(S);
+  { const h = $('.bar > .soc'); if (h) h.outerHTML = socials(S); }
   $('#footer').innerHTML = renderFooter(S);
   $('#policy-body').innerHTML = renderPolicy(S);
   $('#float').innerHTML = renderFloat(S);
@@ -135,7 +136,6 @@ document.addEventListener('click', e => {
   if ((b = q('[data-lb]'))) lightbox(+b.dataset.lb);
   if ((b = q('[data-news]'))) { const n = S.aktualnosci.find(x => x.id === b.dataset.news); $('#popup').onclick = $('#popup').onkeydown = null; modal(`<h2>${inl(t(S, `aktualnosci.${n.id}.title`, n.title))}</h2><p class="meta">${fdate(n.date)}</p><div class="rich">${rich(t(S, `aktualnosci.${n.id}.text`, n.text))}</div>`, 'Aktualność'); }
   if (q('[data-showall]')) { $$('[data-extra]').forEach(x => x.hidden = false); q('[data-showall]').remove(); }
-  if (q('[data-loadmap]')) { const m = q('.map'); m.innerHTML = `<iframe title="Mapa dojazdu do Jur-met" loading="lazy" src="https://www.google.com/maps?q=${encodeURIComponent(m.dataset.map)}&output=embed"></iframe>`; }
   if ((b = q('[data-lang]'))) { LANG = b.dataset.lang; try { localStorage.setItem('jm-lang', LANG); } catch {} paint(); }
   if (q('[data-close]')) q('dialog').close();
   if (q('#totop')) { scrollTo({ top: 0, behavior: reduced.matches ? 'instant' : 'smooth' }); history.pushState(null, '', location.pathname + location.search); }
