@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Allow: /api/zdjecia/
+
+Sitemap: https://jur-met.com/sitemap.xml
