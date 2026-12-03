@@ -26,7 +26,7 @@ const FORMS = {
   kontakt: { name: 'Dane kontaktowe', sec: 'kontakt', desc: 'Zmiany aktualizują wszystkie przyciski, stopkę i mapę.', fields: [F('contact.phone', 'Telefon', 'text', { req: true }), F('contact.whatsapp', 'WhatsApp'), F('contact.sms', 'Przycisk SMS', 'check'), F('contact.email', 'E-mail (publiczny, opcjonalnie)'), F('contact.messenger', 'Messenger (https://…)'), F('contact.street', 'Adres'), F('contact.zip', 'Kod pocztowy'), F('contact.city', 'Miasto'), F('contact.district', 'Dzielnica / dopisek'), L('contact.lead', 'Zachęta do kontaktu', 'area'), F('contact.area', 'Obszar działania'), F('contact.booking', 'Link do rezerwacji (https://…)'), F('contact.facebook', 'Facebook'), F('contact.instagram', 'Instagram'), F('contact.google', 'Profil Firmy w Google (https://…)'), F('contact.reviews', 'Link do opinii w Google')] },
   praktyczne: { name: 'Informacje praktyczne', sec: 'dojazd', desc: 'Puste pole nie pokazuje się na stronie.', fields: [L('info.pickup', 'Odbiór i wysyłka', 'area'), L('info.parking', 'Parking'), L('info.payment', 'Płatności'), L('info.access', 'Dostępność'), L('info.rules', 'Zasady / regulamin', 'area')] },
   firma: { name: 'Dane firmy / RODO', sec: 'kontakt', desc: 'Administrator danych, klauzula i polityka prywatności. Znaczniki: {firma} {adres} {nip} {telefon} {email}.', fields: [F('company.name', 'Nazwa firmy', 'text', { req: true }), F('company.nip', 'NIP'), F('company.rodoEmail', 'E-mail w sprawach danych'), F('company.clause', 'Klauzula pod formularzem', 'area', { rows: 7 }), F('company.policy', 'Polityka prywatności', 'area', { rows: 16 }), F('form.on', 'Włącz formularz kontaktowy na stronie (wymaga konfiguracji wysyłki e-mail)', 'check'), F('form.turnstile', 'Klucz witryny Cloudflare Turnstile (opcjonalnie)')] },
-  seo: { name: 'SEO', sec: 'start', desc: 'Tytuł (do ok. 60 znaków), opis (140–160 znaków) i adres domeny.', fields: [F('preview', 'Wersja poglądowa: pasek ostrzegawczy i ukrycie przed Google (wyłącz po podmianie zdjęć i treści)', 'check'), F('seo.title', 'Tytuł strony', 'text', { req: true }), F('seo.desc', 'Opis (meta description)', 'area'), F('seo.domain', 'Adres domeny', 'text', { req: true })] }
+  seo: { name: 'SEO', sec: 'start', desc: 'Tytuł (do ok. 60 znaków), opis (140–160 znaków) i adres domeny.', fields: [F('preview', 'Ukryj stronę przed Google (odznacz po podmianie zdjęć i przykładowych treści)', 'check'), F('seo.title', 'Tytuł strony', 'text', { req: true }), F('seo.desc', 'Opis (meta description)', 'area'), F('seo.domain', 'Adres domeny', 'text', { req: true })] }
 };
 const SECNAME = id => id === 'start' ? 'Pierwszy ekran' : id === 'stopka' ? 'Stopka' : S.sections.find(s => s.id === id)?.label || id;
 const GROUPS = [['Przegląd', ['pulpit', 'sekcje']], ['Treści czasowe', ['promocje', 'aktualnosci', 'godziny', 'special']], ['Oferta', ['uslugi', 'kroki', 'cennik', 'dopiski']], ['Wizerunek', ['glowna', 'slides', 'atuty', 'ofirmie', 'wyroznij', 'galeria']], ['Zaufanie', ['faq']], ['Firma', ['kontakt', 'praktyczne', 'firma', 'seo']], ['Ustawienia', ['wyglad', 'jezyki', 'haslo', 'kopia']]];
@@ -43,10 +43,12 @@ async function api(url, method = 'GET', body) {
   return j;
 }
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
-async function doLogin(pass) {
-  if (!DEMO) return api('/api/login', 'POST', { password: pass });
+let startPass = false;
+async function doLogin(login, pass) {
+  if (!DEMO) { startPass = !!(await api('/api/login', 'POST', { login, password: pass })).startowe; return; }
   const h = await idb('readonly', 'pass');
-  if (h ? await sha(pass) !== h : pass !== 'demo') throw new Error('Błędne hasło.');
+  if (login.trim().toLowerCase() !== 'admin' || await sha(pass) !== (h || '61ea51136a1eb39db39c889c9c53ebd21e5ce9e78721a6c2c40f8e16b782a879')) throw new Error('Błędny login lub hasło.');
+  startPass = !h;
 }
 let queue = Promise.resolve(), dirty = false;
 function save(msg = 'Zapisano zmiany.') {
@@ -80,13 +82,13 @@ function dialog(cls, html, opener) {
 }
 async function openAdmin(opener) {
   if (logged) return openPanel();
-  if (!DEMO) { try { await api('/api/login'); logged = true; lockUi(); await reload(); return openPanel(); } catch {} }
-  const d = dialog('cmsp-small', `<form novalidate><h2>Panel administratora</h2>${DEMO ? '<p class="cmsp-demo">Tryb demonstracyjny — zmiany zapisują się tylko na tym komputerze. Hasło startowe: <b>demo</b></p>' : ''}<label>Hasło<input type="password" autocomplete="current-password" required></label><p class="cmsp-err" role="alert"></p><div class="cmsp-row"><button class="cmsp-btn cmsp-pri">Zaloguj</button><button type="button" class="cmsp-btn" data-x>Anuluj</button></div></form>`, opener);
+  if (!DEMO) { try { startPass = !!(await api('/api/login')).startowe; logged = true; lockUi(); await reload(); return openPanel(); } catch {} }
+  const d = dialog('cmsp-small', `<form novalidate><h2>Panel administratora</h2>${DEMO ? '<p class="cmsp-demo">Tryb demonstracyjny — zmiany zapisują się tylko na tym komputerze</p>' : ''}<label>Login<input name="login" autocomplete="username" autocapitalize="none" required></label><label>Hasło<input type="password" autocomplete="current-password" required></label><p class="cmsp-err" role="alert"></p><div class="cmsp-row"><button class="cmsp-btn cmsp-pri">Zaloguj</button><button type="button" class="cmsp-btn" data-x>Anuluj</button></div></form>`, opener);
   d.setAttribute('aria-label', 'Logowanie');
   $('[data-x]', d).onclick = () => d.close(); $('input', d).focus();
   $('form', d).onsubmit = async e => {
     e.preventDefault(); const b = $('.cmsp-pri', d), er = $('.cmsp-err', d); b.disabled = true; er.textContent = 'Sprawdzam…';
-    try { await doLogin($('input', d).value); logged = true; remember(1); lockUi(); if (!DEMO) await reload(); d.close(); openPanel(); }
+    try { await doLogin($('[name=login]', d).value, $('[type=password]', d).value); logged = true; remember(1); lockUi(); if (!DEMO) await reload(); d.close(); openPanel(); }
     catch (x) { er.textContent = x.message; b.disabled = false; }
   };
 }
@@ -124,6 +126,8 @@ function draw() {
   const nav = $('.cmsp-nav', root), sx = nav.scrollLeft, sy = nav.scrollTop;
   nav.innerHTML = GROUPS.map(([g, ps]) => `<div class="cmsp-grp"><h3>${g}</h3>${ps.map(p => `<button data-go="${p}" ${p === page ? 'aria-current="page"' : ''}>${pname(p)}${count(p)}</button>`).join('')}</div>`).join('');
   nav.scrollLeft = sx; nav.scrollTop = sy;
+  $('.cmsp-warn', root)?.remove();
+  if (startPass) $('.cmsp-body', root).insertAdjacentHTML('beforebegin', '<p class="cmsp-demo cmsp-warn">Używane jest łatwe hasło startowe. <button class="cmsp-btn" data-go="haslo">Zmień hasło</button></p>');
   const m = $('.cmsp-main', root); m.innerHTML = '';
   if (page === 'pulpit') return dashboard(m);
   if (page === 'sekcje') return sectionsPage(m);
@@ -306,7 +310,7 @@ function passPage(box) {
     e.preventDefault(); const er = $('.cmsp-err', f);
     if (f.a.value.length < 10) return er.textContent = 'Nowe hasło musi mieć co najmniej 10 znaków.';
     if (f.a.value !== f.b.value) return er.textContent = 'Powtórzone hasło jest inne.';
-    try { if (DEMO) { await doLogin(f.old.value).catch(() => { throw new Error('Obecne hasło jest błędne.'); }); await idb('readwrite', 'pass', await sha(f.a.value)); } else await api('/api/haslo', 'POST', { old: f.old.value, password: f.a.value }); f.reset(); er.textContent = ''; toast('Hasło zostało zmienione.'); } catch (x) { er.textContent = x.message; }
+    try { if (DEMO) { await doLogin('admin', f.old.value).catch(() => { throw new Error('Obecne hasło jest błędne.'); }); await idb('readwrite', 'pass', await sha(f.a.value)); } else await api('/api/haslo', 'POST', { old: f.old.value, password: f.a.value }); startPass = false; f.reset(); er.textContent = ''; draw(); toast('Hasło zostało zmienione.'); } catch (x) { er.textContent = x.message; }
   };
 }
 function backupPage(box) {
@@ -332,4 +336,4 @@ function backupPage(box) {
 lockUi();
 function remember(v) { try { v ? localStorage.setItem('jm-panel', '1') : localStorage.removeItem('jm-panel'); } catch {} }
 let was; try { was = localStorage.getItem('jm-panel'); } catch {}
-if (was && location.protocol !== 'file:') tfetch('/api/login', {}, 8000).then(r => { if (r.ok && /json/.test(r.headers.get('content-type'))) { logged = true; lockUi(); } }).catch(() => {});
+if (was && location.protocol !== 'file:') tfetch('/api/login', {}, 8000).then(async r => { if (r.ok && /json/.test(r.headers.get('content-type'))) { startPass = !!(await r.json()).startowe; logged = true; lockUi(); } }).catch(() => {});

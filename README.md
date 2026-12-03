@@ -1,6 +1,6 @@
 # Jur-met – strona z panelem (instrukcja wdrożenia)
 
-Paczka: `strona/` – to wgrywamy na Cloudflare Pages; `narzedzia/` – hash hasła i przebudowa strony.
+Paczka: `strona/` – to wgrywamy na Cloudflare Pages; `narzedzia/` – przebudowa strony.
 
 ## 1. Publikacja (z funkcjami – nie przez przeciąganie plików w przeglądarce)
 Panel (folder `functions/`) działa po wdrożeniu przez GitHub albo Wrangler.
@@ -10,11 +10,9 @@ Panel (folder `functions/`) działa po wdrożeniu przez GitHub albo Wrangler.
 ## 2. KV
 Storage & Databases → KV → Create namespace (np. `jurmet-tresci`). Projekt Pages → Settings → Bindings → Add → KV namespace, **nazwa zmiennej: TRESCI**.
 
-## 3. Hasło
-    cd narzedzia
-    node hash.mjs
-Wynikowe `ADMIN_PASSWORD_HASH` i `SESSION_SECRET` dodaj w Settings → Variables and Secrets (typ Secret). Potem ponów wdrożenie (Retry deployment).
-Po zmianie hasła w panelu obowiązuje hash zapisany w KV. Zapomniane hasło: usuń w KV klucz `auth:hash` i ustaw nowy ADMIN_PASSWORD_HASH.
+## 3. Logowanie
+Login: `admin`, hasło startowe: `demo1`. Hasło zmienia się w panelu: Ustawienia → Zmiana hasła (min. 10 znaków).
+Nie trzeba ustawiać żadnych zmiennych w Cloudflare; wymagane jest tylko jednorazowe powiązanie KV `TRESCI` (pkt 2).
 
 ## 4. Domena
 Strona ma ustawiony adres https://jur-met.com (jeszcze do kupienia). Inny adres: zmień `DOMENA` w `narzedzia/src/data.js`, uruchom `node build.mjs`. W panelu: Firma → SEO → Adres domeny.
@@ -34,5 +32,5 @@ Włączenie: Panel → Firma → Dane firmy / RODO.
 
 ## Wersja ze zdjęciami (poglądowa)
 Zdjęcia są wczytywane bezpośrednio z images.pexels.com (lista w ZDJECIA.md). Promocje, aktualności, część FAQ, informacje praktyczne, dni specjalne i ukryty cennik to treści przykładowe.
-Strona ma pasek „Wersja poglądowa” i noindex. Wyłączenie: Panel → Firma → SEO – dopiero po podmianie zdjęć i treści.
+Strona jest ukryta przed Google (noindex). Włączenie: Panel → Firma → SEO, po podmianie zdjęć i treści.
 Jeśli w KV są już zapisane treści z poprzedniej wersji, mają pierwszeństwo: Panel → Kopia zapasowa → Przywróć treści początkowe.

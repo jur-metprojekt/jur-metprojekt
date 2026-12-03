@@ -61,7 +61,6 @@ ${preload}
 <div class="progress" aria-hidden="true"></div>
 </header>
 <div id="sentinel" style="position:absolute;top:0;height:100vh;width:1px;pointer-events:none"></div>
-<p id="preview"${S.preview ? '' : ' hidden'}>Wersja poglądowa: zdjęcia pochodzą z banku zdjęć, a część treści (promocje, aktualności i dopiski) to przykłady.</p>
 <main id="main">${R.main}</main>
 <footer id="footer">${R.footer}</footer>
 <div id="float">${R.float}</div>

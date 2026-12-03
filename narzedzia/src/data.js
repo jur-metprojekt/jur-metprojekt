@@ -111,7 +111,7 @@ const DEFAULTS = {
   [[28752153, 'Elementy po obróbce skrawaniem', 'Toczenie'], [28752150, 'Praca na tokarce', 'Toczenie'], [8865189, 'Frezowanie detalu', 'Frezowanie'], [51320, 'Narzędzia skrawające', 'Wiercenie'], [5846247, 'Spawanie elementu metalowego', 'Spawanie'], [1145434, 'Obróbka szlifierką', 'Szlifowanie'], [8956445, 'Obróbka z chłodzeniem', 'Frezowanie'], [28929546, 'Spawanie dużej części maszyny', 'Spawanie'], [28929510, 'Stanowisko tokarskie', 'Toczenie']]
     .forEach(([id, caption, cat], i) => D.galeria[i] = ph('g' + (i + 1), caption, cat), 0);
   [28752153, 28752150, 8865189, 51320, 5846247, 1145434, 8956445, 28929546, 28929510].forEach((id, i) => D.galeria[i].img = px(id));
-  D.sections.find(s => s.id === 'realizacje').lead = 'Zdjęcia poglądowe z banku zdjęć – zastąpimy je fotografiami naszych realizacji.';
+  Object.assign(D.sections.find(s => s.id === 'realizacje'), { label: 'Galeria', title: 'Obróbka metali w obiektywie', lead: 'Toczenie, frezowanie i spawanie z bliska.' });
   D.promocje = [
     { id: 'p1', title: 'Zimowy przegląd części do maszyn rolniczych', desc: 'Przed sezonem warto dorobić zużyte sworznie i tuleje. Przy zleceniu kompletu wycena z rabatem.\n\n*Oferta przykładowa.*', badge: '−10%', img: px(8865187), service: 'u7', from: '2026-12-01', to: '2027-02-28', paused: false, bar: true, hidden: false },
     { id: 'p2', title: 'Seria detali dla firm', desc: 'Przy powtarzalnych zamówieniach ustalamy korzystniejszą cenę za sztukę.\n\n*Oferta przykładowa.*', badge: 'Dla firm', img: px(15603045), service: 'u1', from: '2026-12-01', to: '2027-01-31', paused: false, bar: false, hidden: false }

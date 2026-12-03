@@ -31,13 +31,19 @@ async function derive(pass, salt, iter) {
 }
 export async function makeHash(pass) { const s = crypto.getRandomValues(new Uint8Array(16)); return `pbkdf2$100000$${b64(s)}$${await derive(pass, s, 100000)}`; }
 export async function verify(pass, stored) { const [t, i, s, h] = String(stored).trim().split('$'); return t === 'pbkdf2' && equal(await derive(String(pass), unb64(s), +i), h); }
-export async function currentHash(env) {
-  const h = await kvGet(env, 'auth:hash') || env.ADMIN_PASSWORD_HASH;
-  if (!h || !env.SESSION_SECRET) throw new HttpError(503, 'Panel nie jest skonfigurowany (ADMIN_PASSWORD_HASH, SESSION_SECRET).');
-  return h;
+export const LOGIN = 'admin';
+/* hash hasła startowego (tylko po stronie serwera); po zmianie w panelu obowiązuje hash z KV */
+export const START_HASH = 'pbkdf2$100000$i572zDCFiXTFlQjCVCvAMA==$uiH7S/O8gI90XIAFcckyk3ZZLjaQqVlIaqVoufclPwA=';
+export const currentHash = async env => await kvGet(env, 'auth:hash') || START_HASH;
+/* klucz sesji tworzy się sam przy pierwszym logowaniu */
+async function secret(env) {
+  if (env.SESSION_SECRET) return env.SESSION_SECRET;
+  let s = await kvGet(env, 'auth:secret');
+  if (!s) { s = b64(crypto.getRandomValues(new Uint8Array(32))); await kvPut(env, 'auth:secret', s); }
+  return s;
 }
 async function sign(env, msg) {
-  const k = await crypto.subtle.importKey('raw', enc.encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const k = await crypto.subtle.importKey('raw', enc.encode(await secret(env)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return b64(await crypto.subtle.sign('HMAC', k, enc.encode(msg)));
 }
 const cookie = (v, age) => `jm_sesja=${v}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;

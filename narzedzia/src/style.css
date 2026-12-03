@@ -34,7 +34,6 @@ ul.cards,ol.steps,ul.gal,ul.atuty,ul.special,#menu ul{list-style:none;margin:0;p
 @media(min-width:1180px){#burger{display:none}#menu{display:block;position:static;padding:0;max-height:none;overflow:visible}#menu ul{display:flex;position:relative}#menu a{padding:0 .6rem;font-size:1rem}#menu .ink{display:block;position:absolute;left:0;bottom:4px;width:100px;height:2px;background:var(--sky);transform-origin:left;opacity:0;pointer-events:none}.trans #menu .ink{transition:transform .35s,opacity .2s}}
 @media(min-width:1320px){#hdrcall span{display:inline}}
 section[id]{scroll-margin-top:calc(var(--hdr) - var(--pad) + 1.75rem)}
-#preview{margin:0;padding:.5rem 1rem;background:#ffe9a8;color:#3d2e00;text-align:center;font-weight:600;font-size:1rem}
 .sec{padding:var(--pad) 0}.sec:nth-of-type(odd){background:var(--white)}
 .sec:focus,.hero:focus{outline:none}
 .shead{margin-bottom:2rem}.shead h2{padding-left:1rem;border-left:8px solid var(--blue)}
