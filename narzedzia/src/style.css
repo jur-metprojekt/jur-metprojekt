@@ -109,3 +109,4 @@ dialog{border:0;padding:0;border-radius:6px;width:min(760px,100% - 1.5rem);max-h
 
 .soc{display:flex;gap:.6rem;list-style:none;margin:1rem 0;padding:0}.soc a,.soc span{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;color:#fff}#footer .soc a{display:grid;justify-content:center}.soc .facebook{background:#0866FF}.soc .instagram{background:#C13584}.soc .off{opacity:.55}
 .bar>.soc{display:none}@media(min-width:1320px){.bar>.soc{display:flex;margin:0;gap:.4rem}.bar>.soc a,.bar>.soc span{width:44px;height:44px}}
+.openline{border-radius:6px;text-align:left}.s-kontakt .lead{max-width:70ch}

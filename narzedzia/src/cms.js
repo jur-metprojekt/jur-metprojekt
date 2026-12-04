@@ -128,12 +128,12 @@ function draw() {
   nav.scrollLeft = sx; nav.scrollTop = sy;
   $('.cmsp-warn', root)?.remove();
   if (startPass) $('.cmsp-body', root).insertAdjacentHTML('beforebegin', '<p class="cmsp-demo cmsp-warn">Używane jest łatwe hasło startowe. <button class="cmsp-btn" data-go="haslo">Zmień hasło</button></p>');
-  const m = $('.cmsp-main', root); m.innerHTML = '';
+  const m = $('.cmsp-main', root); m.innerHTML = ''; m.classList.remove('cmsp-split');
   if (page === 'pulpit') return dashboard(m);
   if (page === 'sekcje') return sectionsPage(m);
   const sec = LISTS[page]?.sec || FORMS[page]?.sec || { godziny: 'godziny', haslo: null }[page];
   m.innerHTML = `<h2>${pname(page)}</h2><p class="cmsp-muted">${FORMS[page]?.desc || ({ godziny: 'Godziny tygodniowe. Dni specjalne mają przed nimi pierwszeństwo.', wyglad: 'Efekty wizualne – zmiana działa od razu.', jezyki: 'Polski jest zawsze włączony. Wyłączona wersja znika ze strony, treści zostają.', haslo: 'Minimum 10 znaków.', kopia: 'Eksport, import i ostatnie zapisy.' })[page] || 'Lista elementów tej części strony.'}</p>`;
-  if (sec) { m.insertAdjacentHTML('beforeend', `<div class="cmsp-card cmsp-where"><div><b>Ta zmiana dotyczy sekcji: ${esc(SECNAME(sec))}</b><div class="cmsp-row"><button class="cmsp-btn" data-see="${sec}">Pokaż na stronie</button><button class="cmsp-btn" data-see="${sec}">Zobacz na stronie</button></div></div><div class="cmsp-prev"></div></div>`); if (!FORMS[page] && page !== 'godziny') preview($('.cmsp-prev', m), sec, S); }
+  if (sec) { m.classList.add('cmsp-split'); m.insertAdjacentHTML('beforeend', `<div class="cmsp-card cmsp-where"><div><b>Ta zmiana dotyczy sekcji: ${esc(SECNAME(sec))}</b><div class="cmsp-row"><button class="cmsp-btn" data-see="${sec}">Pokaż na stronie</button><button class="cmsp-btn" data-see="${sec}">Zobacz na stronie</button></div></div><div class="cmsp-prev"></div></div>`); if (!FORMS[page] && page !== 'godziny') preview($('.cmsp-prev', m), sec, S); }
   const box = document.createElement('div'); m.append(box);
   if (LISTS[page]) listPage(box, page); else if (FORMS[page]) formPage(box, page); else ({ godziny: hoursPage, wyglad: lookPage, jezyki: langPage, haslo: passPage, kopia: backupPage })[page](box);
 }
@@ -144,7 +144,7 @@ function preview(host, sec, data) {
   const css = $('#css').textContent;
   f.srcdoc = `<!doctype html><html lang="pl"><base href="${esc(document.baseURI.split(/[?#]/)[0])}"><style>${css}body{overflow:hidden auto}.cmsp-hl{outline:5px solid #e8a200!important;outline-offset:3px}</style><body></body></html>`;
   let ready = false, cur = data, hl = '';
-  const fit = () => { const w = innerWidth < 800 ? 420 : 1100, k = host.clientWidth / w; f.style.width = w + 'px'; f.style.height = host.clientHeight / k + 'px'; f.style.transform = `scale(${k})`; };
+  const fit = () => { const w = innerWidth < 800 ? 420 : host.clientWidth < 720 ? 800 : 1100, k = host.clientWidth / w; f.style.width = w + 'px'; f.style.height = host.clientHeight / k + 'px'; f.style.transform = `scale(${k})`; };
   const light = () => { const d = f.contentDocument; $$('.cmsp-hl', d).forEach(e => e.classList.remove('cmsp-hl')); if (!hl) return; const el = d.querySelector(`[data-f="${CSS.escape(hl)}"]`); if (el) { el.classList.add('cmsp-hl'); const det = el.closest('details'); if (det) det.open = true; d.documentElement.scrollTop = el.getBoundingClientRect().top + d.documentElement.scrollTop - 90; } };
   const upd = () => { if (!ready) return; const s = cur.sections.find(x => x.id === sec); f.contentDocument.body.innerHTML = sec === 'start' ? `<section class="hero">${renderHero(cur)}</section>` : sec === 'stopka' ? `<footer id="footer">${renderFooter(cur)}</footer>` : renderSection(cur, s); ticks(f.contentDocument); light(); };
   f.onload = () => { ready = true; fit(); upd(); };
@@ -154,12 +154,12 @@ function preview(host, sec, data) {
 
 /* --- pola formularzy --- */
 const extraLangs = () => S.languages.filter(l => l.code !== 'pl');
-function fieldHtml(f, v, tr) {
+function fieldHtml(f, v, tr, off) {
   const id = 'cf-' + f.k.replace(/\W/g, '-');
   const input = (val, attr) => f.type === 'area' ? `<textarea ${attr} rows="${f.rows || 4}">${esc(val)}</textarea>` : `<input ${attr} type="${['date', 'time', 'number'].includes(f.type) ? f.type : 'text'}" value="${esc(val)}">`;
   if (f.type === 'check') return `<label class="cmsp-chk" data-hl="${f.k}"><input type="checkbox" data-k="${f.k}" ${v ? 'checked' : ''}> ${f.label}</label>`;
   if (f.type === 'select') return `<label data-hl="${f.k}">${f.label}<select data-k="${f.k}">${f.opts().map(([a, b]) => `<option value="${esc(a)}" ${a === v ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>`;
-  if (f.type === 'img') return `<fieldset data-hl="${f.k}"><legend>${f.label}</legend>${safeUrl(v) ? `<img class="cmsp-thumb" src="${esc(v)}" alt="Podgląd wgranego zdjęcia">` : '<span class="cmsp-muted">Brak zdjęcia</span>'}<label class="cmsp-btn cmsp-file">Wgraj z dysku<input type="file" accept="image/*" data-up="${f.k}"></label><button type="button" class="cmsp-btn" data-rm="${f.k}">Usuń zdjęcie</button><label>Adres URL zdjęcia<input type="text" data-k="${f.k}" value="${esc(String(v || '').startsWith('data:') ? '' : v)}" placeholder="https://…"></label></fieldset>`;
+  if (f.type === 'img') return `<fieldset data-hl="${f.k}"><legend>${f.label}</legend>${safeUrl(v) ? `<img class="cmsp-thumb" src="${esc(v)}" alt="Podgląd wgranego zdjęcia">` : '<span class="cmsp-muted">Brak zdjęcia</span>'}<label class="cmsp-btn cmsp-file">Wgraj z dysku<input type="file" accept="image/*" data-up="${f.k}"></label><button type="button" class="cmsp-btn" data-rm="${f.k}">Usuń zdjęcie</button><label>Adres URL zdjęcia<input type="text" data-k="${f.k}" value="${esc(String(v || '').startsWith('data:') ? '' : v)}" placeholder="https://…"></label><label class="cmsp-chk"><input type="checkbox" data-k="${f.k}Off" data-inv ${off ? '' : 'checked'}> Pokazuj to zdjęcie na stronie</label></fieldset>`;
   if (!f.ml || !extraLangs().length) return `<label data-hl="${f.k}" for="${id}">${f.label}${input(v, `id="${id}" data-k="${f.k}"`)}</label>`;
   return `<fieldset data-hl="${f.k}"><legend>${f.label}</legend><div class="cmsp-langs"><label><span class="cmsp-n">PL</span>${input(v, `data-k="${f.k}"`)}</label>${extraLangs().map(l => l.on ? `<label><span class="cmsp-n">${esc(l.code.toUpperCase())}</span>${input(tr(l.code, f.k), `data-k="${f.k}" data-tr="${esc(l.code)}"`)}</label>` : `<details><summary>${esc(l.code.toUpperCase())} – wersja wyłączona</summary>${input(tr(l.code, f.k), `aria-label="${esc(l.name)}" data-k="${f.k}" data-tr="${esc(l.code)}"`)}</details>`).join('')}</div></fieldset>`;
 }
@@ -172,9 +172,9 @@ async function shrink(file) {
 }
 /* wiąże pola: get(k) / put(k,v,lang) */
 function bind(box, fields, getv, trv, put, pv, pathOf) {
-  const render = () => box.innerHTML = fields.map(f => fieldHtml(f, getv(f.k), trv)).join('');
+  const render = () => box.innerHTML = fields.map(f => fieldHtml(f, getv(f.k), trv, f.type === 'img' && getv(f.k + 'Off'))).join('');
   render();
-  box.oninput = e => { const i = e.target; if (!i.dataset.k) return; put(i.dataset.k, i.type === 'checkbox' ? i.checked : i.value, i.dataset.tr); pv(); };
+  box.oninput = e => { const i = e.target; if (!i.dataset.k) return; put(i.dataset.k, i.type === 'checkbox' ? i.checked !== ('inv' in i.dataset) : i.value, i.dataset.tr); pv(); };
   box.onchange = async e => { const i = e.target; if (!i.dataset.up || !i.files[0]) return; toast('Wgrywam zdjęcie…'); try { put(i.dataset.up, await shrink(i.files[0])); render(); pv(); toast('Zdjęcie dodane – proszę zapisać.'); } catch (x) { toast(x.message || 'Nie udało się odczytać zdjęcia.'); } };
   box.onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { put(b.dataset.rm, ''); render(); pv(); } };
   const hl = e => { const h = e.target.closest('[data-hl]'); if (h) pv.focus?.(pathOf(h.dataset.hl)); };
@@ -258,7 +258,7 @@ const EDITOF = { start: 'glowna', 'o-nas': 'ofirmie', uslugi: 'uslugi', promocje
 
 /* --- sekcje: kolejność, widoczność, menu, etykiety --- */
 function sectionsPage(m) {
-  m.innerHTML = '<h2>Sekcje strony</h2><p class="cmsp-muted">Układ One Page: przeciągnij lub użyj strzałek, aby zmienić kolejność sekcji na stronie i w menu. Promocje i Aktualności pokazują się tylko, gdy mają aktywny wpis.</p><ul class="cmsp-list">' + S.sections.map((s, i) => `<li draggable="true" data-i="${i}" class="${s.visible ? '' : 'cmsp-hidden'}"><div class="cmsp-ord"><button class="cmsp-btn" data-mv="-1" aria-label="Przesuń wyżej" ${i ? '' : 'disabled'}>▲</button><button class="cmsp-btn" data-mv="1" aria-label="Przesuń niżej" ${i < S.sections.length - 1 ? '' : 'disabled'}>▼</button></div><div class="cmsp-prev cmsp-mini" data-mini="${s.id}"></div><div class="cmsp-txt"><b>⠿ ${esc(s.label)}</b><span class="cmsp-badge cmsp-${s.visible ? 'g' : 's'}">${s.visible ? 'Widoczna' : 'Ukryta'}</span><label class="cmsp-chk"><input type="checkbox" data-t="visible" ${s.visible ? 'checked' : ''}> sekcja widoczna</label><label class="cmsp-chk"><input type="checkbox" data-t="inMenu" ${s.inMenu ? 'checked' : ''}> pozycja w menu</label><details><summary>Etykieta, tytuł i wprowadzenie</summary><form class="cmsp-fields"></form><div class="cmsp-prev"></div><button class="cmsp-btn cmsp-pri" data-sv>Zapisz</button></details></div><button class="cmsp-btn" data-go="${EDITOF[s.id]}">Edytuj tę sekcję</button><button class="cmsp-btn" data-see="${s.id}">Pokaż na stronie</button></li>`).join('') + '</ul>';
+  m.innerHTML = '<h2>Sekcje strony</h2><p class="cmsp-muted">Układ One Page: przeciągnij lub użyj strzałek, aby zmienić kolejność sekcji na stronie i w menu. Promocje i Aktualności pokazują się tylko, gdy mają aktywny wpis.</p><ul class="cmsp-list">' + S.sections.map((s, i) => `<li draggable="true" data-i="${i}" class="${s.visible ? '' : 'cmsp-hidden'}"><div class="cmsp-ord"><button class="cmsp-btn" data-mv="-1" aria-label="Przesuń wyżej" ${i ? '' : 'disabled'}>▲</button><button class="cmsp-btn" data-mv="1" aria-label="Przesuń niżej" ${i < S.sections.length - 1 ? '' : 'disabled'}>▼</button></div><div class="cmsp-prev cmsp-mini" data-mini="${s.id}"></div><div class="cmsp-txt"><b>⠿ ${esc(s.label)}</b><span class="cmsp-badge cmsp-${s.visible ? 'g' : 's'}">${s.visible ? 'Widoczna' : 'Ukryta'}</span><label class="cmsp-chk"><input type="checkbox" data-t="visible" ${s.visible ? 'checked' : ''}> sekcja widoczna</label><label class="cmsp-chk"><input type="checkbox" data-t="inMenu" ${s.inMenu ? 'checked' : ''}> pozycja w menu</label><details><summary>Etykieta, tytuł i wprowadzenie</summary><div class="cmsp-pair"><div><form class="cmsp-fields"></form><button class="cmsp-btn cmsp-pri" data-sv>Zapisz</button></div><div class="cmsp-prev"></div></div></details></div><button class="cmsp-btn" data-go="${EDITOF[s.id]}">Edytuj tę sekcję</button><button class="cmsp-btn" data-see="${s.id}">Pokaż na stronie</button></li>`).join('') + '</ul>';
   $$('[data-mini]', m).forEach(h => preview(h, h.dataset.mini, S));
   const move = (a, b) => { const [x] = S.sections.splice(a, 1); S.sections.splice(b, 0, x); save('Zmieniono kolejność.'); draw(); };
   $$('li[data-i]', m).forEach(li => {
@@ -293,7 +293,7 @@ function hoursPage(box) {
 /* --- ustawienia --- */
 function lookPage(box) {
   const items = [['reveal', 'Animacje przewijania (odsłanianie zdjęć, wyłanianie tekstów, pokaz zdjęć)', true], ['transitions', 'Przejścia: przenikanie okien (polityka prywatności), płynne podkreślenie menu', true], ['cursor', 'Efekty kursora – niewdrożone: dla tej strony wybrano zwykły kursor', false], ['bg', 'Tło animowane – niewdrożone: dla tej strony wybrano tło jednolite', false]];
-  box.innerHTML = `<div class="cmsp-card">${items.map(([k, l, a]) => `<label class="cmsp-chk"><input type="checkbox" data-l="${k}" ${S.look[k] ? 'checked' : ''} ${a ? '' : 'disabled'}> ${l}</label>`).join('')}<p class="cmsp-muted">Przy systemowym ustawieniu „ogranicz ruch” wszystkie animacje są zawsze wyłączone.</p></div><div class="cmsp-card"><h3>Podgląd na żywo</h3><div class="cmsp-prev"></div></div>`;
+  box.className = 'cmsp-pair'; box.innerHTML = `<div class="cmsp-card">${items.map(([k, l, a]) => `<label class="cmsp-chk"><input type="checkbox" data-l="${k}" ${S.look[k] ? 'checked' : ''} ${a ? '' : 'disabled'}> ${l}</label>`).join('')}<p class="cmsp-muted">Przy systemowym ustawieniu „ogranicz ruch” wszystkie animacje są zawsze wyłączone.</p></div><div class="cmsp-card"><h3>Podgląd na żywo</h3><div class="cmsp-prev"></div></div>`;
   const p = preview($('.cmsp-prev', box), 'o-nas', S);
   box.onchange = e => { const k = e.target.dataset.l; if (k) { S.look[k] = e.target.checked; save(); p.update(S); } };
 }

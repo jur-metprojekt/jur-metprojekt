@@ -115,9 +115,9 @@ function modal(html, label) {
   const d = $('#popup'); d.setAttribute('aria-label', label); $('#popup-body').innerHTML = html; if (!d.open) d.showModal();
 }
 function lightbox(i) {
-  const g = vis(S.galeria).filter((x, n) => { const c = $('.filters [aria-pressed=true]')?.dataset.cat; return !c || x.cat === c; });
+  const g = shots(S).filter((x, n) => { const c = $('.filters [aria-pressed=true]')?.dataset.cat; return !c || x.cat === c; });
   const show = n => { const k = (n + g.length) % g.length, x = g[k]; modal(`<div class="lb">${pic(x.img, x.caption, 'lb')}<p>${esc(x.caption)}</p><div class="btns center"><button class="btn ghost dark" data-n="-1" aria-label="Poprzednie zdjęcie">←</button><span>${k + 1}/${g.length}</span><button class="btn ghost dark" data-n="1" aria-label="Następne zdjęcie">→</button></div></div>`, 'Powiększone zdjęcie'); const d = $('#popup'); d.onclick = e => { const b = e.target.closest('[data-n]'); if (b) { show(k + +b.dataset.n); $(`[data-n="${b.dataset.n}"]`, d).focus(); } }; d.onkeydown = e => { if (e.key === 'ArrowRight') show(k + 1); if (e.key === 'ArrowLeft') show(k - 1); }; };
-  const x = vis(S.galeria)[i]; show(Math.max(0, g.indexOf(x)));
+  const x = shots(S)[i]; show(Math.max(0, g.indexOf(x)));
 }
 document.addEventListener('click', e => {
   const q = s => e.target.closest(s); let b;
