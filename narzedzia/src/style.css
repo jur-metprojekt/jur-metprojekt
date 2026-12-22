@@ -112,3 +112,7 @@ dialog{border:0;padding:0;border-radius:6px;width:min(760px,100% - 1.5rem);max-h
 .openline{border-radius:6px;text-align:left}.s-kontakt .lead{max-width:70ch}
 .s-faq details.faq,.s-godziny .tbl,.s-godziny .special,.s-cennik .tbl{max-width:860px}.s-godziny .center,.s-godziny p.center{text-align:left;justify-content:flex-start}.madeby{margin-top:2rem}.madeby a{display:block;max-width:520px;min-height:44px}.madeby img{display:block;width:100%;height:auto;border-radius:8px}
 .by a{display:inline-block!important;min-height:44px;opacity:.7;transition:opacity .2s}.by a:hover,.by a:focus-visible{opacity:1}.by img{display:block;width:160px;height:auto;border-radius:4px}
+.by a{width:max-content;max-width:100%}.bytxt{display:block;font-size:.9rem;margin-bottom:.4rem;white-space:nowrap}.by img{width:100%}
+.by a{width:15rem}.bytxt{font-size:.85rem}.by img{width:100%}
+.by a{width:228px}
+#footer{padding:2rem 0 5.5rem}#footer .foot{gap:1rem}#footer address{margin:.4rem 0}#footer p{margin:.5rem 0}.soc{margin:.6rem 0}@media(min-width:800px){#footer{padding:1.8rem 0 4.5rem}}
